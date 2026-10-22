@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+recordings/
+*.pt
+.DS_Store
+# Downloaded third-party bundles: retain only installation docs and checksums.
+models/*
+!models/README.md
+!models/manifest.json

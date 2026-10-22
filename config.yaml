@@ -1,0 +1,30 @@
+camera:
+  source: 0 # Integer USB index or path to a video file
+  width: 640
+  height: 480
+  fps: 20
+detection:
+  confidence: 0.5
+  device: cpu
+  merge_iou: 0.5
+  models:
+    - model: "models/Marine Detect Fish Inventory.pt"
+      animal_classes: [bolbometopon_muricatum, chaetodontidae, cheilinus_undulatus, cromileptes_altivelis, fish, haemulidae, lutjanidae, muraenidae, scaridae, serranidae, urchin, giant_clam, sea_cucumber, crown_of_thorns, lobster]
+    - model: "models/Marine Detect MegaFauna.pt"
+      animal_classes: [ray, shark, turtle]
+recording:
+  pre_seconds: 3
+  post_seconds: 5
+  consecutive_frames: 3
+  max_buffer_frames: 120
+  output_dir: recordings
+preview: true
+classification:
+  backend: fishial # Offline only; baseline and yolo backends remain available
+  model: "models/Fishial Classification Model v0.10.2/model.pt"
+  method: natural_centroid # Maximum cosine similarity per species, matching vendor default
+  confidence: 0.7 # Provisional similarity threshold, NOT a calibrated probability
+  sample_seconds: 1
+  min_observations: 2
+  # Only these detector labels are sent to Fishial. Turtle/invertebrates retain category only.
+  fish_labels: [bolbometopon_muricatum, chaetodontidae, cheilinus_undulatus, cromileptes_altivelis, fish, haemulidae, lutjanidae, muraenidae, scaridae, serranidae, ray, shark]
