@@ -7,7 +7,7 @@ import time
 import cv2
 from aquatic_vision.camera import OpenCVCamera
 from aquatic_vision.config import load_config
-from aquatic_vision.detection import YOLODetector
+from aquatic_vision.detection import build_detector
 from aquatic_vision.recording import EventRecorder
 
 
@@ -25,7 +25,7 @@ def main() -> int:
         if args.source is not None:
             cfg["camera"]["source"] = int(args.source) if args.source.isdecimal() else args.source
         preview = cfg["preview"] and not args.headless
-        detector = None if args.camera_only else YOLODetector(**cfg["detection"])
+        detector = None if args.camera_only else build_detector(cfg["detection"])
         with OpenCVCamera(**cfg["camera"]) as camera:
             recorder = EventRecorder(fps=camera.fps, **cfg["recording"])
             previous_time = time.monotonic()

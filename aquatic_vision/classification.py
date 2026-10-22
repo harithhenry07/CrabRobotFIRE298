@@ -8,7 +8,9 @@ from .detection import Detection, load_yolo
 class Prediction:
     category: str
     species: str | None
-    confidence: float
+    confidence: float | None
+    species_status: str = "unsupported"
+    score_type: str = "model_score"
 
 
 class Classifier(Protocol):
@@ -41,4 +43,18 @@ class YOLOClassifier:
         mapping = self.label_map.get(label)
         if score < self.confidence or not mapping:
             return Prediction("unknown", None, score)
-        return Prediction(mapping["category"], mapping.get("species"), score)
+        return Prediction(mapping["category"], mapping.get("species"), score,
+                          species_status="predicted" if mapping.get("species") else "unsupported")
+
+
+def build_classifier(config: dict, device: str = "cpu") -> Classifier:
+    backend = config.get("backend", "yolo" if config.get("model") else "baseline")
+    if backend == "baseline":
+        return DetectorBaseline(config["confidence"])
+    if backend == "fishial":
+        from .fishial import FishialClassifier
+        return FishialClassifier(config["model"], config["confidence"], config["fish_labels"],
+                                 config.get("method", "natural_centroid"), device)
+    if backend == "yolo":
+        return YOLOClassifier(config["model"], config["confidence"], config.get("label_map", {}), device)
+    raise ValueError(f"Unknown classification backend: {backend}")

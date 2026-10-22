@@ -3,3 +3,5 @@ numpy>=1.26,<3
 PyYAML>=6,<7
 ultralytics>=8.3,<9
 pytest>=8,<10
+# Fishial TorchScript runtime; no training-time timm/faiss dependencies needed.
+torch>=2.2,<3

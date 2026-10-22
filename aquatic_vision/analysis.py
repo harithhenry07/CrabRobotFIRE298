@@ -37,20 +37,24 @@ def analyze_clip(path: Path, detector: Detector, classifier: Classifier,
     # satisfy the multiple-frame evidence requirement.
     groups = defaultdict(dict)
     for obs in observations:
-        key = (obs["category"], obs["species"])
+        key = (obs["category"], obs["species"], obs["species_status"], obs["score_type"])
         scores = groups[key]
         t = obs["timestamp_seconds"]
-        scores[t] = max(scores.get(t, 0), obs["confidence"])
+        if obs["confidence"] is not None:
+            scores[t] = max(scores.get(t, float("-inf")), obs["confidence"])
     predictions = []
-    for (category, species), scores in sorted(groups.items(), key=lambda item: str(item[0])):
+    for (category, species, species_status, score_type), scores in sorted(groups.items(), key=lambda item: str(item[0])):
         supported = len(scores) >= min_observations and category != "unknown"
         predictions.append({"category": category if supported else "unknown",
                             "possible_species": species if supported else None,
                             "confidence": sum(scores.values()) / len(scores) if supported else None,
-                            "support_frames": len(scores), "timestamps_seconds": sorted(scores)})
+                            "support_frames": len(scores), "timestamps_seconds": sorted(scores),
+                            "species_status": species_status if supported else "unknown",
+                            "score_type": score_type})
     if not predictions:
         predictions = [{"category": "unknown", "possible_species": None, "confidence": None,
-                        "support_frames": 0, "timestamps_seconds": []}]
+                        "support_frames": 0, "timestamps_seconds": [],
+                        "species_status": "unknown", "score_type": None}]
     return {"video": str(path.resolve()), "species_supported": bool(classifier.species_supported),
             "classifier": type(classifier).__name__, "sampled_frames": sampled,
             "confidence_meaning": "Mean model score across supporting frames; not calibrated accuracy",
@@ -62,7 +66,7 @@ def save_report(path: Path, report: dict) -> tuple[Path, Path]:
     csv_path = path.with_suffix(path.suffix + ".csv")
     json_path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     with csv_path.open("w", newline="") as stream:
-        fields = ["video", "category", "possible_species", "confidence", "support_frames", "timestamps_seconds"]
+        fields = ["video", "category", "possible_species", "confidence", "support_frames", "timestamps_seconds", "species_status", "score_type"]
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         for prediction in report["predictions"]:

@@ -3,9 +3,9 @@ import argparse
 import logging
 from pathlib import Path
 from aquatic_vision.analysis import analyze_clip, save_report
-from aquatic_vision.classification import DetectorBaseline, YOLOClassifier
+from aquatic_vision.classification import build_classifier
 from aquatic_vision.config import load_config
-from aquatic_vision.detection import YOLODetector
+from aquatic_vision.detection import build_detector
 
 
 def main() -> int:
@@ -21,14 +21,14 @@ def main() -> int:
             p for p in source.glob("*") if p.suffix.lower() in {".mp4", ".avi", ".mov", ".mkv"})
         if not clips:
             raise ValueError(f"No recordings found at {source}")
-        detector = YOLODetector(**cfg["detection"])
+        detector = build_detector(cfg["detection"])
         opts = cfg["classification"]
-        classifier = (YOLOClassifier(opts["model"], opts["confidence"], opts["label_map"], cfg["detection"]["device"])
-                      if opts["model"] else DetectorBaseline(opts["confidence"]))
+        classifier = build_classifier(opts, cfg["detection"].get("device", "cpu"))
         failed = False
         for clip in clips:
             try:
                 report = analyze_clip(clip, detector, classifier, opts["sample_seconds"], opts["min_observations"])
+                report["model_configuration"] = {"detection": cfg["detection"], "classification": opts}
                 logging.info("Saved %s", save_report(clip, report))
             except Exception:
                 logging.exception("Failed to analyze %s", clip)

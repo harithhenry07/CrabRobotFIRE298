@@ -33,10 +33,29 @@ def load_config(path: str | Path) -> dict:
                          ("classification", "min_observations")):
         if type(cfg[section][key]) is not int:
             raise ValueError(f"{section}.{key} must be an integer")
-    if not isinstance(cfg["detection"]["animal_classes"], list) or not all(
-        isinstance(x, str) for x in cfg["detection"]["animal_classes"]
-    ):
-        raise ValueError("detection.animal_classes must be a list of exact class names")
+    detection = cfg["detection"]
+    entries = detection.get("models", [detection])
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("detection.models must be a nonempty list")
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("model"), str) or not entry["model"]:
+            raise ValueError("Every detector requires a model path")
+        if not isinstance(entry.get("animal_classes"), list) or not all(
+            isinstance(x, str) for x in entry["animal_classes"]
+        ):
+            raise ValueError("animal_classes must be a list of exact class names")
+    if not 0 <= detection.get("merge_iou", 0.5) <= 1:
+        raise ValueError("detection.merge_iou must be between 0 and 1")
+    classification = cfg["classification"]
+    if classification.get("backend") == "fishial":
+        if not isinstance(classification.get("model"), str) or not classification["model"]:
+            raise ValueError("Fishial requires a model path")
+        if not isinstance(classification.get("fish_labels"), list) or not all(
+            isinstance(x, str) for x in classification["fish_labels"]
+        ):
+            raise ValueError("Fishial fish_labels must be a list of detector labels")
+        if classification.get("method", "natural_centroid") not in {"natural_centroid", "arcface_logits"}:
+            raise ValueError("Unsupported Fishial scoring method")
     if type(cfg["preview"]) is not bool:
         raise ValueError("preview must be true or false")
     source = cfg["camera"]["source"]
@@ -46,8 +65,8 @@ def load_config(path: str | Path) -> dict:
         cfg["camera"]["source"] = str((path.parent / source).resolve())
     cfg["recording"]["output_dir"] = str((path.parent / cfg["recording"]["output_dir"]).resolve())
     # Bare model names remain Ultralytics download aliases; paths resolve beside YAML.
-    for section in ("detection", "classification"):
-        model = cfg[section]["model"]
+    for entry in [*entries, classification]:
+        model = entry.get("model")
         if model and ("/" in model or (path.parent / model).exists()):
-            cfg[section]["model"] = str((path.parent / model).resolve())
+            entry["model"] = str((path.parent / model).resolve())
     return cfg

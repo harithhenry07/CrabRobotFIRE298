@@ -60,3 +60,39 @@ class YOLODetector:
                     detections.append(Detection(tuple(int(v) for v in box.xyxy[0].tolist()),
                                                 self.names[class_id], confidence))
         return detections
+
+
+def box_iou(a: tuple, b: tuple) -> float:
+    left, top, right, bottom = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+    intersection = max(0, right - left) * max(0, bottom - top)
+    union = max(0, a[2] - a[0]) * max(0, a[3] - a[1]) + max(0, b[2] - b[0]) * max(0, b[3] - b[1]) - intersection
+    return intersection / union if union else 0.0
+
+
+class EnsembleDetector:
+    """Run every detector; suppress duplicate same-label boxes across models."""
+    def __init__(self, detectors: list[YOLODetector], merge_iou: float = 0.5):
+        if not detectors:
+            raise ValueError("At least one detection model is required")
+        self.detectors, self.merge_iou = detectors, merge_iou
+        self.class_ids = [(index, class_id) for index, detector in enumerate(detectors)
+                          for class_id in detector.class_ids]
+
+    def detect(self, frame: np.ndarray) -> list[Detection]:
+        candidates = [d for detector in self.detectors for d in detector.detect(frame)]
+        kept = []
+        for detection in sorted(candidates, key=lambda d: d.confidence, reverse=True):
+            if not any(detection.label.casefold() == other.label.casefold() and
+                       box_iou(detection.box, other.box) > self.merge_iou for other in kept):
+                kept.append(detection)
+        return kept
+
+
+def build_detector(config: dict) -> Detector:
+    """Accept the original single-model config or an explicit per-model ensemble."""
+    if "models" not in config:
+        return YOLODetector(**config)
+    return EnsembleDetector([
+        YOLODetector(entry["model"], config["confidence"], entry["animal_classes"], config.get("device", "cpu"))
+        for entry in config["models"]
+    ], config.get("merge_iou", 0.5))

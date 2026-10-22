@@ -1,0 +1,35 @@
+{
+  "description": "Checksums of user-supplied downloaded models inspected on 2026-10-22; no weights modified.",
+  "files": [
+    {
+      "path": "Marine Detect Fish Inventory.pt",
+      "bytes": 87656947,
+      "sha256": "d0edcad3daa2130a35d7f960301e96f242458490c0210afa4009a0db11687b28"
+    },
+    {
+      "path": "Marine Detect MegaFauna.pt",
+      "bytes": 87619827,
+      "sha256": "50fa92fc8be73d578415f163fe56f0a0e6effa3ab4c7df51ff243a9a50b3ee3b"
+    },
+    {
+      "path": "Fishial Classification Model v0.10.2/inference.py",
+      "bytes": 40081,
+      "sha256": "9033244bf768a0c6b79fb8f44df315aea1f7f696d24a0c4b966ecfa3357f9cbd"
+    },
+    {
+      "path": "Fishial Classification Model v0.10.2/info.json",
+      "bytes": 306,
+      "sha256": "3fb284558d7fa5a43dd4a02eacda4f5104a9257fa66234951dcca8163cdba277"
+    },
+    {
+      "path": "Fishial Classification Model v0.10.2/model.pt",
+      "bytes": 378986452,
+      "sha256": "926fa91b8d1fb3b370b6a54f6c8bf6b846152f472a5150ae7ae59d4f3f1dcbcc"
+    },
+    {
+      "path": "Fishial Classification Model v0.10.2/requirements.txt",
+      "bytes": 138,
+      "sha256": "cff3be672901cc95f5f410dfcf17949f387fbc60490d60db9acf413007799b18"
+    }
+  ]
+}
