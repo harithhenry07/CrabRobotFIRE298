@@ -1,0 +1,25 @@
+camera:
+  source: 0 # Integer USB index or path to a video file
+  width: 640
+  height: 480
+  fps: 20
+detection:
+  model: yolo11n.pt # Downloaded on first use; replace with aquatic-trained weights
+  confidence: 0.5
+  animal_classes: [fish, shark, ray, crab, lobster, shrimp, jellyfish, turtle, octopus, squid, dolphin, whale, seal]
+  device: cpu
+recording:
+  pre_seconds: 3
+  post_seconds: 5
+  consecutive_frames: 3
+  max_buffer_frames: 120 # Memory safety cap; may shorten buffer at high FPS
+  output_dir: recordings
+preview: true
+classification:
+  model: null # Null uses detector categories, with species unsupported
+  confidence: 0.6
+  sample_seconds: 1
+  min_observations: 2
+  # For a custom YOLO classification model: exact label -> category/species.
+  # Unmapped labels become unknown. Set species only for validated species labels.
+  label_map: {}
