@@ -9,3 +9,5 @@ recordings/
 models/*
 !models/README.md
 !models/manifest.json
+
+robot_logs/

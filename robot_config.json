@@ -1,0 +1,279 @@
+{
+  "driver": "mock",
+  "tick_hz": 50,
+  "command_timeout": 0.75,
+  "max_tick_gap": 0.25,
+  "sensor_stale_seconds": 3,
+  "log_dir": "robot_logs",
+  "joints": {
+    "left_front_shoulder": {
+      "channel": "left_front_shoulder",
+      "minimum": -50,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "left_front_knee": {
+      "channel": "left_front_knee",
+      "minimum": 0,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "right_front_shoulder": {
+      "channel": "right_front_shoulder",
+      "minimum": -50,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "right_front_knee": {
+      "channel": "right_front_knee",
+      "minimum": 0,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "left_rear_shoulder": {
+      "channel": "left_rear_shoulder",
+      "minimum": -50,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "left_rear_knee": {
+      "channel": "left_rear_knee",
+      "minimum": 0,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "right_rear_shoulder": {
+      "channel": "right_rear_shoulder",
+      "minimum": -50,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "right_rear_knee": {
+      "channel": "right_rear_knee",
+      "minimum": 0,
+      "maximum": 50,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "paddle_left": {
+      "channel": "paddle_left",
+      "minimum": -40,
+      "maximum": 40,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    },
+    "paddle_right": {
+      "channel": "paddle_right",
+      "minimum": -40,
+      "maximum": 40,
+      "neutral": 90,
+      "direction": 1,
+      "offset": 0,
+      "output_minimum": 0,
+      "output_maximum": 180,
+      "rate": 60
+    }
+  },
+  "legs": {
+    "left_front": {
+      "side": -1,
+      "phase": 0,
+      "shoulder": "left_front_shoulder",
+      "knee": "left_front_knee",
+      "dimensions_mm": {
+        "upper": null,
+        "lower": null
+      }
+    },
+    "right_front": {
+      "side": 1,
+      "phase": 0.5,
+      "shoulder": "right_front_shoulder",
+      "knee": "right_front_knee",
+      "dimensions_mm": {
+        "upper": null,
+        "lower": null
+      }
+    },
+    "left_rear": {
+      "side": -1,
+      "phase": 0.5,
+      "shoulder": "left_rear_shoulder",
+      "knee": "left_rear_knee",
+      "dimensions_mm": {
+        "upper": null,
+        "lower": null
+      }
+    },
+    "right_rear": {
+      "side": 1,
+      "phase": 0,
+      "shoulder": "right_rear_shoulder",
+      "knee": "right_rear_knee",
+      "dimensions_mm": {
+        "upper": null,
+        "lower": null
+      }
+    }
+  },
+  "gait": {
+    "frequency_hz": 0.8,
+    "acceleration": 1.5,
+    "stance_fraction": 0.6,
+    "shoulder_amplitude": 30,
+    "knee_lift": 20
+  },
+  "paddles": {
+    "enabled": false,
+    "left": "paddle_left",
+    "right": "paddle_right",
+    "frequency_hz": 0.7,
+    "stroke_degrees": 25,
+    "acceleration": 1.5
+  },
+  "controller": {
+    "deadzone": 0.12,
+    "default_speed": 0.5,
+    "speed_axis": null,
+    "axes": {
+      "forward": {
+        "index": 1,
+        "sign": -1
+      },
+      "turn": {
+        "index": 0,
+        "sign": 1
+      }
+    },
+    "buttons": {
+      "start": 0,
+      "stop": 1,
+      "estop": 2,
+      "reset": 3,
+      "mode": 4
+    }
+  },
+  "sensors": {
+    "temperature": {
+      "driver": "simulated",
+      "unit": "degC",
+      "value": 20,
+      "minimum": -10,
+      "maximum": 60,
+      "period_seconds": 0.5,
+      "scale": 1,
+      "offset": 0,
+      "required": false,
+      "trip_below": null,
+      "trip_above": null
+    },
+    "turbidity": {
+      "driver": "simulated",
+      "unit": "NTU",
+      "value": 5,
+      "minimum": 0,
+      "maximum": 4000,
+      "period_seconds": 0.5,
+      "scale": 1,
+      "offset": 0,
+      "required": false,
+      "trip_below": null,
+      "trip_above": null
+    },
+    "ph": {
+      "driver": "simulated",
+      "unit": "pH",
+      "value": 7,
+      "minimum": 0,
+      "maximum": 14,
+      "period_seconds": 0.5,
+      "scale": 1,
+      "offset": 0,
+      "required": false,
+      "trip_below": null,
+      "trip_above": null
+    },
+    "depth": {
+      "driver": "simulated",
+      "unit": "m",
+      "value": 1,
+      "minimum": 0,
+      "maximum": 100,
+      "period_seconds": 0.5,
+      "scale": 1,
+      "offset": 0,
+      "required": false,
+      "trip_below": null,
+      "trip_above": null
+    },
+    "battery": {
+      "driver": "simulated",
+      "unit": "V",
+      "value": 12,
+      "minimum": 0,
+      "maximum": 60,
+      "period_seconds": 0.5,
+      "scale": 1,
+      "offset": 0,
+      "required": true,
+      "trip_below": null,
+      "trip_above": null
+    },
+    "leak": {
+      "driver": "simulated",
+      "unit": "boolean",
+      "value": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "period_seconds": 0.5,
+      "scale": 1,
+      "offset": 0,
+      "required": true,
+      "trip_below": null,
+      "trip_above": 0.5
+    }
+  }
+}
