@@ -160,6 +160,10 @@
     }
   },
   "gait": {
+    "pattern": "steering_step",
+    "steering_angle": 20,
+    "stroke_center": 20,
+    "stroke_amplitude": 15,
     "frequency_hz": 0.8,
     "acceleration": 1.5,
     "stance_fraction": 0.6,

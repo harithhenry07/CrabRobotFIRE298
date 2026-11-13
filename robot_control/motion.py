@@ -7,6 +7,12 @@ def approach(current, target, delta):
 
 
 class Gait:
+    """Selectable two-servo patterns; shoulder/knee are stable channel aliases.
+
+    steering_step: shoulder holds a steering heading, knee cycles the leg.
+    sweep_lift: original shoulder sweep with knee lift during recovery.
+    Neither pattern models ground contact or guarantees propulsion.
+    """
     def __init__(self, legs, config):
         self.legs, self.config = legs, config
         self.phase = 0.0
@@ -37,8 +43,19 @@ class Gait:
                 progress = (phase - stance) / (1 - stance)
                 sweep = -math.cos(math.pi * progress)
                 lift = math.sin(math.pi * progress) ** 2
-            result[leg['shoulder']] = self.config['shoulder_amplitude'] * step * drive * sweep
-            result[leg['knee']] = self.config['knee_lift'] * abs(drive) * lift
+            if self.config.get('pattern', 'sweep_lift') == 'steering_step':
+                # Heading is independent of gait phase and walking speed.
+                # Joint direction/offset handles the physical servo mounting.
+                result[leg['shoulder']] = (leg.get('steering_center', 0) +
+                    self.config['steering_angle'] * turn)
+                # A one-sided angular stroke fits the existing 0..50 knee range.
+                # Signed drive reverses the stroke timing, not its safe range.
+                result[leg['knee']] = step * (
+                    self.config['stroke_center'] * abs(drive) +
+                    self.config['stroke_amplitude'] * drive * sweep)
+            else:
+                result[leg['shoulder']] = self.config['shoulder_amplitude'] * step * drive * sweep
+                result[leg['knee']] = self.config['knee_lift'] * abs(drive) * lift
         return result
 
 

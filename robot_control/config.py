@@ -22,6 +22,14 @@ def validate(cfg):
         raise ValueError('Missing joints or duplicate channels')
     used = []
     gait = cfg['gait']
+    pattern = gait.get('pattern', 'sweep_lift')
+    if pattern not in ('sweep_lift', 'steering_step'):
+        raise ValueError('Unknown gait pattern')
+    if pattern == 'steering_step':
+        for key in ('steering_angle', 'stroke_center', 'stroke_amplitude'):
+            bounded(gait[key], 0, 180, key)
+        if gait['stroke_amplitude'] > gait['stroke_center']:
+            raise ValueError('Stroke amplitude must not exceed stroke center')
     for key in ('frequency_hz', 'acceleration'):
         bounded(gait[key], 0, 100, key, True)
     bounded(gait['stance_fraction'], 0, 1, 'stance fraction', True)
@@ -37,9 +45,16 @@ def validate(cfg):
             if value is not None:
                 bounded(value, 0, 10000, 'dimension', True)
         shoulder, knee = joints[leg['shoulder']], joints[leg['knee']]
-        shoulder.check(-gait['shoulder_amplitude'])
-        shoulder.check(gait['shoulder_amplitude'])
-        knee.check(gait['knee_lift'])
+        if pattern == 'steering_step':
+            center = finite(leg.get('steering_center', 0))
+            shoulder.check(center - gait['steering_angle'])
+            shoulder.check(center + gait['steering_angle'])
+            knee.check(gait['stroke_center'] - gait['stroke_amplitude'])
+            knee.check(gait['stroke_center'] + gait['stroke_amplitude'])
+        else:
+            shoulder.check(-gait['shoulder_amplitude'])
+            shoulder.check(gait['shoulder_amplitude'])
+            knee.check(gait['knee_lift'])
         used.extend([leg['shoulder'], leg['knee']])
     paddle = cfg['paddles']
     if type(paddle['enabled']) is not bool:

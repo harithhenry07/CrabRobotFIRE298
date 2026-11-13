@@ -69,6 +69,7 @@ def test_atomic_pose_and_slew(cfg):
 
 
 def test_walk_alternation_reverse_turn_and_acceleration(cfg):
+    cfg['gait']['pattern'] = 'sweep_lift'
     gait = Gait(cfg['legs'], cfg['gait'])
     first = gait.pose(1,0,1,1,.02)
     assert gait.forward == pytest.approx(.03)
@@ -288,7 +289,7 @@ def test_logging_failure_is_visible(cfg,tmp_path):
 @pytest.mark.parametrize('mutate', [
     lambda c:c['joints']['left_front_shoulder'].update(rate=-1),
     lambda c:c['joints']['right_front_shoulder'].update(channel='left_front_shoulder'),
-    lambda c:c['gait'].update(shoulder_amplitude=90),
+    lambda c:c['gait'].update(pattern='sweep_lift', shoulder_amplitude=90),
     lambda c:c['gait'].update(stance_fraction=1),
     lambda c:c['paddles'].update(stroke_degrees=100),
     lambda c:c.update(command_timeout=float('nan')),
