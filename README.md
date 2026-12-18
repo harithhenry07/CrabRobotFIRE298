@@ -1,8 +1,55 @@
-# Aquatic Crab Robot Vision
+# Aquatic Crab Robot
 
-A modular Python prototype for USB/file capture, aquatic-animal-triggered recording, and offline fish species reports. Existing `Computer Vision/` placeholders are preserved.
+We built a four-legged robot to explore a question about the Chesapeake Bay watershed. **Which animals live around a shipwreck, and how do those sightings change over time?**
 
-The default configuration now uses **both downloaded Marine Detect models** for detection and recording, and **Fishial v0.10.2 only for offline analysis**. No weights were replaced or retrained. Model loading and synthetic inference work; real-camera compatibility and underwater recognition accuracy remain unverified.
+![Our blue, four-legged prototype on wet pebbles at the edge of Paint Branch](docs/media/shoreline.jpg)
+
+[Research poster (PDF)](docs/media/fire-summit.pdf) · [Software setup](#install-on-macos) · [Arduino hardware](Arduino%20Hardware/)
+
+## Why a crab?
+
+We tossed around a lot of ideas for our FIRE Bioinspired Robotics project at the University of Maryland. Liam loves crabs, so we took a closer look at how blue crabs move. Their low, wide stance and sideways steps looked like a good starting point for a robot that would have to cross loose rocks at the water’s edge.
+
+We were concerned about how pollution might affect marine life around the shipwrecks at Mallows Bay on the Potomac River. Our first idea was to measure water quality with sensors. But even a detailed set of water readings would leave us wondering which animals were actually there. We switched to a camera and machine learning so we could compare sightings across visits. Missing a species on camera wouldn’t tell us whether it had disappeared.
+
+## What we built and tested
+
+We 3D-printed a chassis with four jointed legs and wired the servos to an Arduino Uno. We left the electronics bay open while we worked on the wiring and revised the mounts for the rear paddles.
+
+<img src="docs/media/bench.jpg" width="560" alt="Side view of the printed chassis, exposed wiring and leg servos on our lab bench">
+
+**In the lab**, we measured about 100° of shoulder motion and 50° of knee motion on one leg. All four legs moved side to side on the bench. Getting them to work together in a stable walk remained a challenge.
+
+**At Paint Branch on December 4**, we took the assembled robot onto wet rocks at the stream’s edge. We didn’t see any fish that day, so we couldn’t evaluate fish recognition in the river. The trip gave us a first look at the prototype on uneven ground. A survey at the wreck is still ahead of us.
+
+## How the robot looks for animals
+
+We mounted the camera underneath the robot to look at the bottom. Our design splits the work into two stages.
+
+1. **Find the animal.** The first stage spots a possible animal and is meant to aim the camera to keep it in view. The [live software](#camera-test-and-live-recording) runs two Marine Detect models and starts recording after three consecutive detections. Automatic camera aiming still needs to be connected to the detector.
+2. **Identify it.** Once we retrieve the footage, [Fishial](#offline-fish-species-analysis) examines the fish in saved clips and suggests a species or returns `unknown`. Other animals, such as turtles, keep their broader labels.
+
+## FIRE Summit
+
+![Our team presenting the crab robot project beside our research poster at the FIRE Summit](docs/media/summit-team.jpg)
+
+**Team** · Kabir Arora, Liam McGinty, Vinayak Jain and Harith Henry
+
+**Faculty lead** · Dr. Lena Johnson
+
+We presented *Crab-Inspired Robot for Shallow-Water Exploration and Fish Monitoring* at the FIRE Summit. We plan to submit a paper on the prototype and our testing to a research journal.
+
+[![FIRE Summit poster showing the blue crab inspiration, robot design, joint measurements and field notes](docs/media/fire-summit-poster.png)](docs/media/fire-summit.pdf)
+
+[Open the full research poster (PDF)](docs/media/fire-summit.pdf)
+
+## What we’d change next
+
+1. **Waterproof the robot.** We ran into fit issues with our CAD design. We’d redesign the enclosure and test the seals before submerging the electronics.
+2. **Give the operator control.** We’d switch from our original plan for autonomous navigation to manual steering so we could guide the robot around debris and bring it back.
+3. **Add a forward-facing camera.** The operator could see where the robot was heading while the camera underneath kept watching for animals.
+
+---
 
 ## Install on macOS
 
